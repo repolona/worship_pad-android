@@ -104,6 +104,9 @@ public:
 
     bool start() {
         if (!stream_) return false;
+        if (isPlaying_.load(std::memory_order_acquire) && !isPaused_.load(std::memory_order_acquire)) {
+            return true;
+        }
         isPlaying_.store(true, std::memory_order_release);
         isPaused_.store(false, std::memory_order_release);
         stopRequested_.store(false, std::memory_order_release);
@@ -112,12 +115,23 @@ public:
 
     bool pause() {
         if (!stream_) return false;
+        if (isPaused_.load(std::memory_order_acquire)) return true;
         isPaused_.store(true, std::memory_order_release);
         return stream_->requestPause() == oboe::Result::OK;
     }
 
+    bool resume() {
+        if (!stream_) return false;
+        if (!isPaused_.load(std::memory_order_acquire)) return true;
+        isPaused_.store(false, std::memory_order_release);
+        return stream_->requestStart() == oboe::Result::OK;
+    }
+
     bool stop() {
         if (!stream_) return false;
+        if (!isPlaying_.load(std::memory_order_acquire) && !isPaused_.load(std::memory_order_acquire) && stopRequested_.load(std::memory_order_acquire)) {
+            return true;
+        }
         stopRequested_.store(true, std::memory_order_release);
         isPlaying_.store(false, std::memory_order_release);
         isPaused_.store(false, std::memory_order_release);
@@ -268,14 +282,73 @@ OboeAudioEngine* gEngine = nullptr;
 
 } // namespace
 
-extern "C" JNIEXPORT jstring JNICALL
-Java_com_example_worshippads_MainActivity_stringFromJNI(JNIEnv *env, jobject /* this */) {
-    static OboeAudioEngine engine; // constructed once, outside the audio callback
+void EnsureEngine() {
     if (!gEngine) {
-        gEngine = &engine;
-        engine.open();
-        engine.start();
+        auto* engine = new OboeAudioEngine();
+        if (engine->open()) {
+            gEngine = engine;
+        } else {
+            delete engine;
+        }
     }
-    std::string hello = "Oboe native stub active";
-    return env->NewStringUTF(hello.c_str());
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_start(JNIEnv*, jobject) {
+    EnsureEngine();
+    return gEngine ? static_cast<jboolean>(gEngine->start()) : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_stop(JNIEnv*, jobject) {
+    if (gEngine) {
+        gEngine->stop();
+        return JNI_TRUE;
+    }
+    return JNI_FALSE;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_pause(JNIEnv*, jobject) {
+    if (gEngine) {
+        gEngine->pause();
+        return JNI_TRUE;
+    }
+    return JNI_FALSE;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_resume(JNIEnv*, jobject) {
+    EnsureEngine();
+    return gEngine ? static_cast<jboolean>(gEngine->resume()) : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_setGain(JNIEnv*, jobject, jint layer, jfloat value) {
+    EnsureEngine();
+    if (gEngine) gEngine->setGain(layer, value);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_setPan(JNIEnv*, jobject, jint layer, jfloat value) {
+    EnsureEngine();
+    if (gEngine) gEngine->setPan(layer, value);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_setReverbSend(JNIEnv*, jobject, jint layer, jfloat value) {
+    EnsureEngine();
+    if (gEngine) gEngine->setReverbSend(layer, value);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_setFadeTarget(JNIEnv*, jobject, jint layer, jfloat value) {
+    EnsureEngine();
+    if (gEngine) gEngine->setFadeTarget(layer, value);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_example_worshippads_audio_NativeAudioEngine_setCrossfadeTarget(JNIEnv*, jobject, jint layer, jfloat value) {
+    EnsureEngine();
+    if (gEngine) gEngine->setCrossfadeTarget(layer, value);
 }

@@ -1,5 +1,7 @@
 package com.example.worshippads.service
 
+import com.example.worshippads.audio.NativeAudioEngine
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -23,11 +25,12 @@ class ForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = buildNotification()
         startForeground(NOTIFICATION_ID, notification)
-        // Phase 1: actual audio playback will be started here later.
-        return START_NOT_STICKY
+        NativeAudioEngine.start()
+        return START_STICKY
     }
 
     override fun onDestroy() {
+        NativeAudioEngine.stop()
         stopForeground(Service.STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
