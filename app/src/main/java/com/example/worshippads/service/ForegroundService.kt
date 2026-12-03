@@ -12,6 +12,7 @@ class ForegroundService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "worship_pads_playback"
+        private const val NOTIFICATION_ID = 1001
     }
 
     override fun onCreate() {
@@ -21,9 +22,14 @@ class ForegroundService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = buildNotification()
-        startForeground(1, notification)
+        startForeground(NOTIFICATION_ID, notification)
         // Phase 1: actual audio playback will be started here later.
         return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -43,6 +49,8 @@ class ForegroundService : Service() {
             .setContentTitle("Worship Pads")
             .setContentText("Playback service running")
             .setSmallIcon(android.R.drawable.ic_media_play)
+            .setOngoing(true)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
     }
 }

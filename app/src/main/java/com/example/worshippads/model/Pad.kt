@@ -5,5 +5,12 @@ data class Pad(
     val name: String,
     val audioAssetPath: String? = null,
     val volume: Float = 1.0f,
-    val isLooping: Boolean = true
+    val isLooping: Boolean = true,
+    val gain: Float = 1.0f,
+    val pan: Float = 0.0f,
+    val reverbSend: Float = 0.0f,
+    val fadeTarget: Float = 1.0f,
+    val crossfadeTarget: Float = 1.0f,
+    val isMuted: Boolean = false,
+    val audioFormat: String? = null
 )
