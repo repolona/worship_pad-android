@@ -24,6 +24,7 @@
 namespace {
 
 AAssetManager* gAssetManager = nullptr;
+jobject gAssetManagerGlobalRef = nullptr;
 
 constexpr int kMaxLayers = 6;
 constexpr int kMaxEvents = 64; // power of two
@@ -572,7 +573,21 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_example_worshippads_audio_NativeAudioEngine_nativeSetAssetManager(
         JNIEnv* env, jobject thiz, jobject assetManager) {
     (void)thiz;
-    gAssetManager = assetManager ? AAssetManager_fromJava(env, assetManager) : nullptr;
+    if (gAssetManagerGlobalRef) {
+        env->DeleteGlobalRef(gAssetManagerGlobalRef);
+        gAssetManagerGlobalRef = nullptr;
+    }
+
+    if (assetManager) {
+        gAssetManagerGlobalRef = env->NewGlobalRef(assetManager);
+        if (gAssetManagerGlobalRef) {
+            gAssetManager = AAssetManager_fromJava(env, gAssetManagerGlobalRef);
+        } else {
+            gAssetManager = nullptr;
+        }
+    } else {
+        gAssetManager = nullptr;
+    }
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
