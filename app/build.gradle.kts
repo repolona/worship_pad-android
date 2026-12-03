@@ -39,7 +39,7 @@ android {
         }
     }
 
-    ndkVersion = "27.0.12077973"
+    ndkVersion = "25.0.5.1"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
