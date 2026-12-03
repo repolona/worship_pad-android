@@ -25,6 +25,7 @@ namespace {
 
 AAssetManager* gAssetManager = nullptr;
 jobject gAssetManagerGlobalRef = nullptr;
+std::mutex gAssetManagerMutex;
 
 constexpr int kMaxLayers = 6;
 constexpr int kMaxEvents = 64; // power of two
@@ -300,6 +301,7 @@ public:
         if (isPlaying_.load(std::memory_order_acquire)) return false;
 
         std::lock_guard<std::mutex> lock(loadMutex_);
+        std::lock_guard<std::mutex> assetLock(gAssetManagerMutex);
         if (!gAssetManager) return false;
 
         AAsset* asset = AAssetManager_open(gAssetManager, assetPath.c_str(), AASSET_MODE_BUFFER);
@@ -573,6 +575,8 @@ extern "C" JNIEXPORT void JNICALL
 Java_com_example_worshippads_audio_NativeAudioEngine_nativeSetAssetManager(
         JNIEnv* env, jobject thiz, jobject assetManager) {
     (void)thiz;
+    std::lock_guard<std::mutex> lock(gAssetManagerMutex);
+
     if (gAssetManagerGlobalRef) {
         env->DeleteGlobalRef(gAssetManagerGlobalRef);
         gAssetManagerGlobalRef = nullptr;
