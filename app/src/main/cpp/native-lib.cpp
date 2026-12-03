@@ -377,17 +377,21 @@ public:
             }
         }
 
+        float *floatData = static_cast<float *>(audioData);
+
         bool playing = isPlaying_.load(std::memory_order_acquire);
         bool paused = isPaused_.load(std::memory_order_acquire);
 
+        int streamSampleRate = audioStream->getSampleRate();
+        int streamChannels = audioStream->getChannelCount();
+
         if (!playing || paused) {
-            // Output silence if not playing or paused.
+            std::memset(floatData, 0, sizeof(float) * numFrames * streamChannels);
             return oboe::DataCallbackResult::Continue;
         }
 
-        int streamSampleRate = audioStream->getSampleRate();
-        int streamChannels = audioStream->getChannelCount();
         if (streamChannels != 2) {
+            std::memset(floatData, 0, sizeof(float) * numFrames * streamChannels);
             return oboe::DataCallbackResult::Continue;
         }
 
