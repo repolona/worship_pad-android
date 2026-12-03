@@ -17,21 +17,29 @@ class ForegroundService : Service() {
         private const val NOTIFICATION_ID = 1001
     }
 
+    private var isForegroundStarted = false
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val notification = buildNotification()
-        startForeground(NOTIFICATION_ID, notification)
+        if (!isForegroundStarted) {
+            val notification = buildNotification()
+            startForeground(NOTIFICATION_ID, notification)
+            isForegroundStarted = true
+        }
         NativeAudioEngine.start()
         return START_STICKY
     }
 
     override fun onDestroy() {
         NativeAudioEngine.stop()
-        stopForeground(Service.STOP_FOREGROUND_REMOVE)
+        if (isForegroundStarted) {
+            stopForeground(Service.STOP_FOREGROUND_REMOVE)
+            isForegroundStarted = false
+        }
         super.onDestroy()
     }
 
@@ -53,6 +61,7 @@ class ForegroundService : Service() {
             .setContentText("Playback service running")
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setOngoing(true)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
     }
