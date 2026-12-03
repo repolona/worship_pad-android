@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
 
+# Ensure the script remains executable even if the Git executable bit gets lost.
+if [ ! -x "$0" ]; then
+    chmod +x "$0"
+fi
+
 set -e
 
 # Resolve script directory
