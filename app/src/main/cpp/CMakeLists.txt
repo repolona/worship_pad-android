@@ -13,7 +13,9 @@ add_library(native-lib SHARED
         native-lib.cpp)
 
 find_library(log-lib log)
+find_library(android-lib android)
 
 target_link_libraries(native-lib
         oboe
-        ${log-lib})
+        ${log-lib}
+        ${android-lib})
