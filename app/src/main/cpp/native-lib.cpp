@@ -7,14 +7,6 @@
 #include <memory>
 #include <oboe/Oboe.h>
 
-#ifndef JNIEXPORT
-#define JNIEXPORT
-#endif
-
-#ifndef JNICALL
-#define JNICALL
-#endif
-
 namespace {
 
 constexpr int kMaxLayers = 6;
