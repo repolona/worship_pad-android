@@ -294,13 +294,17 @@ void EnsureEngine() {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_start(JNIEnv*, jobject) {
+Java_com_example_worshippads_audio_NativeAudioEngine_start(JNIEnv* env, jobject thiz) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     return gEngine ? static_cast<jboolean>(gEngine->start()) : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_stop(JNIEnv*, jobject) {
+Java_com_example_worshippads_audio_NativeAudioEngine_stop(JNIEnv* env, jobject thiz) {
+    (void)env;
+    (void)thiz;
     if (gEngine) {
         gEngine->stop();
         return JNI_TRUE;
@@ -309,7 +313,9 @@ Java_com_example_worshippads_audio_NativeAudioEngine_stop(JNIEnv*, jobject) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_pause(JNIEnv*, jobject) {
+Java_com_example_worshippads_audio_NativeAudioEngine_pause(JNIEnv* env, jobject thiz) {
+    (void)env;
+    (void)thiz;
     if (gEngine) {
         gEngine->pause();
         return JNI_TRUE;
@@ -318,37 +324,49 @@ Java_com_example_worshippads_audio_NativeAudioEngine_pause(JNIEnv*, jobject) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_resume(JNIEnv*, jobject) {
+Java_com_example_worshippads_audio_NativeAudioEngine_resume(JNIEnv* env, jobject thiz) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     return gEngine ? static_cast<jboolean>(gEngine->resume()) : JNI_FALSE;
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_setGain(JNIEnv*, jobject, jint layer, jfloat value) {
+Java_com_example_worshippads_audio_NativeAudioEngine_setGain(JNIEnv* env, jobject thiz, jint layer, jfloat value) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     if (gEngine) gEngine->setGain(layer, value);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_setPan(JNIEnv*, jobject, jint layer, jfloat value) {
+Java_com_example_worshippads_audio_NativeAudioEngine_setPan(JNIEnv* env, jobject thiz, jint layer, jfloat value) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     if (gEngine) gEngine->setPan(layer, value);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_setReverbSend(JNIEnv*, jobject, jint layer, jfloat value) {
+Java_com_example_worshippads_audio_NativeAudioEngine_setReverbSend(JNIEnv* env, jobject thiz, jint layer, jfloat value) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     if (gEngine) gEngine->setReverbSend(layer, value);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_setFadeTarget(JNIEnv*, jobject, jint layer, jfloat value) {
+Java_com_example_worshippads_audio_NativeAudioEngine_setFadeTarget(JNIEnv* env, jobject thiz, jint layer, jfloat value) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     if (gEngine) gEngine->setFadeTarget(layer, value);
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_example_worshippads_audio_NativeAudioEngine_setCrossfadeTarget(JNIEnv*, jobject, jint layer, jfloat value) {
+Java_com_example_worshippads_audio_NativeAudioEngine_setCrossfadeTarget(JNIEnv* env, jobject thiz, jint layer, jfloat value) {
+    (void)env;
+    (void)thiz;
     EnsureEngine();
     if (gEngine) gEngine->setCrossfadeTarget(layer, value);
 }
