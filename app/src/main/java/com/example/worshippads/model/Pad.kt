@@ -12,5 +12,8 @@ data class Pad(
     val fadeTarget: Float = 1.0f,
     val crossfadeTarget: Float = 1.0f,
     val isMuted: Boolean = false,
-    val audioFormat: String? = null
+    val audioFormat: String? = null,
+    val loopStartSeconds: Float = 0f,
+    val loopEndSeconds: Float = 0f,
+    val orderIndex: Int = 0
 )

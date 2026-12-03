@@ -9,5 +9,6 @@ data class OfflineSetlist(
     val songKey: String? = null,
     val mode: String? = null,
     val bpm: Float? = null,
-    val padPresetReference: String? = null
+    val padPresetReference: String? = null,
+    val padOrder: List<String> = emptyList()
 )
